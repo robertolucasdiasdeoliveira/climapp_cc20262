@@ -3,6 +3,7 @@ import 'package:climapp_cc20262/src/screens/map_screen.dart';
 import 'package:climapp_cc20262/src/screens/no_connection_screen.dart';
 import 'package:climapp_cc20262/src/screens/weather_city_screen.dart';
 import 'package:climapp_cc20262/src/widgets/city_tile_widget.dart';
+import 'package:climapp_cc20262/src/widgets/country_badge_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -59,6 +60,41 @@ class _ListCityScreenState extends State<ListCityScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 16),
+
+                    // Cabeçalho com Título e Indicador do País do Dispositivo (MethodChannel)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Climapp',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            const Text(
+                              'Dispositivo: ',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            CountryBadgeWidget(
+                              countryCode: controller.deviceCountry.isNotEmpty &&
+                                      controller.deviceCountry != 'Deu Ruim'
+                                  ? controller.deviceCountry
+                                  : 'BR',
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
 
                     // Campo de Pesquisa
                     TextField(

@@ -1,3 +1,7 @@
+import 'package:climapp_cc20262/src/core/result.dart';
+import 'package:climapp_cc20262/src/models/weather_forecast_model.dart';
+import 'package:climapp_cc20262/src/screens/weather_city_screen.dart';
+import 'package:climapp_cc20262/src/services/weather_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
@@ -80,11 +84,35 @@ class NotificationService {
     });
   }
 
-  void _handleDeepLink(RemoteMessage message) {
+  Future<void> _handleDeepLink(RemoteMessage message) async {
     final city = message.data['city'];
-    if (city != null) {
-      // Navega diretamente para a tela de clima da cidade
-      navigatorKey.currentState?.pushNamed('/weather', arguments: city);
+    if (city == null || city.toString().isEmpty) return;
+
+    debugPrint('Processando DeepLink para a cidade: $city');
+
+    if (city is WeatherForecastModel) {
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => WeatherCityScreen(weatherForecastModel: city),
+        ),
+      );
+      return;
+    }
+
+    final cityName = city.toString();
+    final weatherService = WeatherService();
+    final result = await weatherService.getWeatherForecast([cityName]);
+
+    if (result is Success<List<WeatherForecastModel>> && result.data.isNotEmpty) {
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => WeatherCityScreen(
+            weatherForecastModel: result.data.first,
+          ),
+        ),
+      );
+    } else {
+      navigatorKey.currentState?.pushNamed('/weather', arguments: cityName);
     }
   }
 }

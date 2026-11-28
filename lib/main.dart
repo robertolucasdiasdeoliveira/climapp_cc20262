@@ -2,7 +2,9 @@ import 'package:climapp_cc20262/firebase_options.dart';
 import 'package:climapp_cc20262/src/controller/list_city_controller.dart';
 import 'package:climapp_cc20262/src/controller/weather_city_controller.dart';
 import 'package:climapp_cc20262/src/database/app_database.dart';
+import 'package:climapp_cc20262/src/models/weather_forecast_model.dart';
 import 'package:climapp_cc20262/src/repository/forecast_repository.dart';
+import 'package:climapp_cc20262/src/screens/weather_city_screen.dart';
 import 'package:climapp_cc20262/src/screens/welcome_screen.dart';
 import 'package:climapp_cc20262/src/services/device_info_service.dart';
 import 'package:climapp_cc20262/src/services/notification_service.dart';
@@ -66,6 +68,19 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Climapp',
         navigatorKey: NotificationService().navigatorKey,
+        onGenerateRoute: (settings) {
+          if (settings.name == '/weather') {
+            final args = settings.arguments;
+            if (args is WeatherForecastModel) {
+              return MaterialPageRoute(
+                builder: (_) => WeatherCityScreen(
+                  weatherForecastModel: args,
+                ),
+              );
+            }
+          }
+          return null;
+        },
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           textTheme: GoogleFonts.montserratTextTheme(

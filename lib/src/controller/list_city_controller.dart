@@ -202,8 +202,11 @@ class ListCityController extends ChangeNotifier {
           errorMessage = 'Sem conexão com a internet. Verifique sua rede.';
           notifyListeners();
         }
-      } else if (errorMessage.isNotEmpty && !isLoading) {
-        loadCities();
+      } else {
+        // Se a conexão com a internet voltou, recarrega os dados online para desativar o modo offline
+        if ((isOfflineData || errorMessage.isNotEmpty) && !isLoading) {
+          loadCities();
+        }
       }
     });
   }
