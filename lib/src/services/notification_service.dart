@@ -1,6 +1,5 @@
-// lib/src/services/notification_service.dart
-import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 
 class NotificationService {
   // Instância singleton para acesso global
@@ -54,7 +53,7 @@ class NotificationService {
       if (notification != null) {
         // Exibe um alerta ou SnackBar utilizando o contexto global
         final context = navigatorKey.currentContext;
-        if (context != null) {
+        if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('${notification.title}\n${notification.body}'),

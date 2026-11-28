@@ -13,6 +13,7 @@ class ForecastModel {
   final String moonPhase;
   final String description;
   final String condition;
+  final int uvIndex;
 
   ForecastModel({
     required this.date,
@@ -29,6 +30,7 @@ class ForecastModel {
     required this.moonPhase,
     required this.description,
     required this.condition,
+    this.uvIndex = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -47,25 +49,27 @@ class ForecastModel {
       'moon_phase': moonPhase,
       'description': description,
       'condition': condition,
+      'uv_index': uvIndex,
     };
   }
 
   factory ForecastModel.fromJson(Map<String, dynamic> json) {
     return ForecastModel(
-      date: json['date'],
-      weekday: json['weekday'],
-      max: json['max'],
-      min: json['min'],
-      humidity: json['humidity'],
-      cloudiness: json['cloudiness'].toDouble(),
-      rain: json['rain'].toDouble(),
-      rainProbability: json['rain_probability'],
-      windSpeedy: json['wind_speedy'],
-      sunrise: json['sunrise'],
-      sunset: json['sunset'],
-      moonPhase: json['moon_phase'],
-      description: json['description'],
-      condition: json['condition'],
+      date: json['date'] as String? ?? '',
+      weekday: json['weekday'] as String? ?? '',
+      max: (json['max'] as num?)?.toInt() ?? 0,
+      min: (json['min'] as num?)?.toInt() ?? 0,
+      humidity: (json['humidity'] as num?)?.toInt() ?? 0,
+      cloudiness: (json['cloudiness'] as num?)?.toDouble() ?? 0.0,
+      rain: (json['rain'] as num?)?.toDouble() ?? 0.0,
+      rainProbability: (json['rain_probability'] as num?)?.toInt() ?? 0,
+      windSpeedy: json['wind_speedy'] as String? ?? '',
+      sunrise: json['sunrise'] as String? ?? '',
+      sunset: json['sunset'] as String? ?? '',
+      moonPhase: json['moon_phase'] as String? ?? 'full',
+      description: json['description'] as String? ?? '',
+      condition: json['condition'] as String? ?? 'cloud',
+      uvIndex: (json['uv_index'] as num?)?.toInt() ?? (json['uv'] as num?)?.toInt() ?? 0,
     );
   }
 }

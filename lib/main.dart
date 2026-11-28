@@ -1,4 +1,8 @@
+import 'package:climapp_cc20262/firebase_options.dart';
 import 'package:climapp_cc20262/src/controller/list_city_controller.dart';
+import 'package:climapp_cc20262/src/controller/weather_city_controller.dart';
+import 'package:climapp_cc20262/src/database/app_database.dart';
+import 'package:climapp_cc20262/src/repository/forecast_repository.dart';
 import 'package:climapp_cc20262/src/screens/welcome_screen.dart';
 import 'package:climapp_cc20262/src/services/device_info_service.dart';
 import 'package:climapp_cc20262/src/services/notification_service.dart';
@@ -8,8 +12,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-
-import 'firebase_options.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -23,6 +25,10 @@ Future<void> main() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   final notificationService = NotificationService();
   await notificationService.initialize();
+
+  // Inicializar banco de dados SQLite local
+  await AppDatabase().database;
+
   runApp(const MyApp());
 }
 
@@ -35,10 +41,25 @@ class MyApp extends StatelessWidget {
       providers: [
         Provider<WeatherService>(create: (_) => WeatherService()),
         Provider<DeviceInfoService>(create: (_) => DeviceInfoService()),
+        Provider<AppDatabase>(create: (_) => AppDatabase()),
+        Provider<IForecastRepository>(
+          create: (context) => ForecastRepository(
+            database: context.read<AppDatabase>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => WeatherCityController(
+            weatherService: context.read<WeatherService>(),
+            forecastRepository: context.read<IForecastRepository>(),
+            database: context.read<AppDatabase>(),
+          ),
+        ),
         ChangeNotifierProvider(
           create: (context) => ListCityController(
             weatherService: context.read<WeatherService>(),
             deviceInfoService: context.read<DeviceInfoService>(),
+            forecastRepository: context.read<IForecastRepository>(),
+            database: context.read<AppDatabase>(),
           )..loadCities(),
         ),
       ],
